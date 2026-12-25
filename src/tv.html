@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Punchline Panic</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* Sized in vw and kept to old-browser CSS (no flex gap, no clamp) so built-in TV browsers can draw it. */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#ff5a36;color:#1b1035;font:500 1.7vw/1.35 Rubik,system-ui,Arial,sans-serif;overflow:hidden}
+h1,h2,p{margin:0}
+#app{height:100%;padding:3vw 4vw;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:2.2vw}
+.logo{font-weight:900;font-size:4.4vw;line-height:1;color:#fff6e8;text-shadow:0 .35vw 0 #d93d1d;letter-spacing:-.02em}
+.logo span{color:#ffd23f}
+.sub{color:#fff6e8;font-size:1.8vw;font-weight:700;margin-top:.5vw}
+.right{display:flex;align-items:center}
+.timer{width:7vw;height:7vw;border-radius:50%;background:#1b1035;color:#ffd23f;font-size:3.2vw;font-weight:900;line-height:7vw;text-align:center;margin-right:1.6vw}
+.mini{display:flex;align-items:center;background:#1b1035;color:#fff;border-radius:1.2vw;padding:.7vw}
+.mini svg{width:6vw;height:6vw;display:block;border-radius:.5vw}
+.mini div{padding:0 1vw;font-size:1.2vw}
+.mini b{display:block;color:#ffd23f;font-size:2.6vw;line-height:1.1;letter-spacing:.08em}
+.body{flex:1;min-height:0}
+.mid{height:100%;display:flex;flex-direction:column;justify-content:center}
+.lobby{display:flex;align-items:stretch;height:100%}
+.scan{background:#fff6e8;border-radius:2vw;padding:2vw;width:31vw;text-align:center;box-shadow:0 .6vw 0 #d93d1d;margin-right:3vw;align-self:center}
+.scan svg{width:26vw;height:26vw;display:block;margin:0 auto}
+.scan h2{font-size:2.5vw;font-weight:900;margin-bottom:.8vw}
+.side{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.or{color:#fff6e8;font-weight:700;font-size:2vw}
+.or b{color:#ffd23f}
+.code{color:#fff6e8;font-weight:900;font-size:9vw;line-height:1.05;letter-spacing:.08em;text-shadow:0 .5vw 0 #d93d1d;margin-bottom:1.6vw}
+.chips{display:flex;flex-wrap:wrap;margin:-.5vw}
+.chip{display:flex;align-items:center;margin:.5vw;border-radius:9vw;padding:.7vw 1.5vw;font-weight:700;font-size:1.9vw;background:#1b1035;color:#fff}
+.chip.off{opacity:.45}
+.dot{width:1.2vw;height:1.2vw;border-radius:50%;margin-right:.8vw;flex:none}
+.hint{color:#fff6e8;font-weight:700;font-size:2vw;margin-top:1.8vw}
+.prompt{font-size:4.2vw;font-weight:900;line-height:1.1;color:#fff6e8;text-shadow:0 .3vw 0 #d93d1d;margin-bottom:2.4vw}
+.vs{display:flex;align-items:stretch}
+.vsx{align-self:center;font-size:4vw;font-weight:900;color:#ffd23f;text-shadow:0 .3vw 0 #d93d1d;padding:0 1.8vw}
+.ans{flex:1 1 0;min-width:0;background:#fff6e8;border-radius:2vw;padding:2.2vw;font-size:3.2vw;line-height:1.15;font-weight:900;box-shadow:0 .6vw 0 #d93d1d;overflow-wrap:break-word;word-wrap:break-word}
+.win{background:#ffd23f;animation:pop .5s}
+.by{display:flex;align-items:center;font-size:1.8vw;font-weight:700;margin-top:.5vw}
+.votes{font-size:1.9vw;font-weight:700;margin-top:1.4vw}
+.banner{align-self:flex-start;background:#ffd23f;border-radius:1.4vw;padding:.6vw 1.8vw;font-size:3.4vw;font-weight:900;margin-bottom:2vw;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.bar{display:flex;align-items:center;font-size:2.1vw;font-weight:700;color:#fff6e8;margin-bottom:.9vw}
+.bar .nm{width:20vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .tr{flex:1}.bar .fill{height:2.5vw;border-radius:.8vw}
+.bar .pt{width:9vw;text-align:right}
+.fin{display:flex;flex-wrap:wrap;margin:-.7vw}
+.fin .cell{width:25%;padding:.7vw}
+.fin.few .cell{width:33.33%}
+.fin .ans{font-size:2.1vw;padding:1.4vw;height:100%}
+.fin .votes,.fin .by{font-size:1.5vw;margin-top:.6vw}
+.let{display:inline-block;width:1.6em;line-height:1.6em;text-align:center;border-radius:50%;background:#1b1035;color:#ffd23f;font-size:.75em;margin-right:.4em}
+.snd{position:fixed;left:4vw;bottom:1.2vw;border:0;border-radius:9vw;background:#1b1035;color:#fff;font:700 1.4vw Rubik,Arial,sans-serif;padding:.7vw 1.6vw;cursor:pointer}
+.snd:focus{outline:.35vw solid #ffd23f}
+.net{position:fixed;right:4vw;bottom:1.2vw;background:#1b1035;color:#fff;border-radius:9vw;padding:.7vw 1.6vw;font-weight:700;font-size:1.4vw}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<div id="app"><h1 class="logo">Punchline <span>Panic</span></h1><p class="sub">Loading the stage…</p></div>
+<button class="snd" id="snd" hidden>Press OK for the host's voice</button>
+<div class="net" id="net" hidden>Reconnecting…</div>
+<script>
+(function(){
+var app=document.getElementById('app'),snd=document.getElementById('snd'),net=document.getElementById('net');
+var G=null,endAt=0,last='',ws=null,tries=0,spoken=null,voiceOn=false,mem={};
+function el(t,c){var e=document.createElement(t);if(c)e.className=c;for(var i=2;i<arguments.length;i++)add(e,arguments[i]);return e}
+function add(e,k){if(k==null||k===false)return;if(Array.isArray(k)){k.forEach(function(x){add(e,x)});return}e.appendChild(k.nodeType?k:document.createTextNode(String(k)))}
+function get(k){try{return localStorage.getItem(k)||mem[k]}catch(e){return mem[k]}}
+function set(k,v){mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}}
+function rnd(n,L){var s='';for(var i=0;i<n;i++)s+=L.charAt(Math.floor(Math.random()*L.length));return s}
+var key=get('pp-tv');if(!key){key=rnd(24,'abcdefghijkmnpqrstuvwxyz23456789');set('pp-tv',key)}
+function newCode(){var c=rnd(4,'BCDFGHJKLMNPQRSTVWXZ');set('pp-code',c);return c}
+var code=get('pp-code')||newCode();
+
+function connect(){
+  var s=ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/ws?role=tv&code='+code+'&k='+key);
+  s.onmessage=function(e){
+    if(e.data==='pong')return;
+    var d=JSON.parse(e.data);
+    if(d.err){if(d.err==='taken')code=newCode();return}
+    tries=0;net.hidden=true;
+    var first=!G;G=d;endAt=d.left?Date.now()+d.left:0;
+    if(d.sayId!==spoken){spoken=d.sayId;if(!first)say(d.say)}
+    render();
+  };
+  s.onclose=function(){if(s!==ws)return;if(G)net.hidden=false;tries++;setTimeout(connect,Math.min(5000,400*tries))};
+}
+connect();
+setInterval(function(){if(ws&&ws.readyState===1)ws.send('ping')},25000);
+
+/* Voice: uses whatever speech the TV has. Browsers want one button press first. */
+var synth=window.speechSynthesis;
+function voices(){return synth&&window.SpeechSynthesisUtterance?synth.getVoices():[]}
+function offer(){if(!voiceOn&&voices().length){snd.hidden=false;snd.focus()}}
+if(synth){offer();synth.onvoiceschanged=offer}
+function say(t){if(!voiceOn||!t)return;synth.cancel();var u=new SpeechSynthesisUtterance(t.replace(/[^\u0000-\u024f\u2019\u2026]/g,' '));var v=voices().filter(function(x){return /^en/i.test(x.lang)})[0];if(v)u.voice=v;u.rate=1.02;synth.speak(u)}
+function turnOn(){if(voiceOn||!voices().length)return;voiceOn=true;snd.hidden=true;say('Welcome to Punchline Panic!')}
+snd.onclick=turnOn;
+document.addEventListener('keydown',function(e){if(e.keyCode===13)turnOn()});
+function wake(){if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').catch(function(){})}
+wake();document.addEventListener('visibilitychange',wake);
+
+function qr(rows){
+  var n=rows.length,q=3,ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path'),b=document.createElementNS(ns,'rect'),d='';
+  s.setAttribute('viewBox','0 0 '+(n+2*q)+' '+(n+2*q));s.setAttribute('shape-rendering','crispEdges');
+  b.setAttribute('width','100%');b.setAttribute('height','100%');b.setAttribute('fill','#fff');
+  for(var y=0;y<n;y++)for(var x=0;x<n;x++)if(rows[y].charAt(x)==='1')d+='M'+(x+q)+' '+(y+q)+'h1v1h-1z';
+  p.setAttribute('d',d);p.setAttribute('fill','#1b1035');s.appendChild(b);s.appendChild(p);return s;
+}
+function P(id){return G.players.filter(function(p){return p.id===id})[0]||{n:'Someone',c:'#fff'}}
+function dot(c){var d=el('span','dot');d.style.background=c;return d}
+function by(id){return el('div','by',dot(P(id).c),P(id).n)}
+function chips(tick){return el('div','chips',G.players.map(function(p){return el('span','chip'+((tick?!p.done:!p.on)?' off':''),dot(p.c),p.n+(tick&&p.done?' ✓':'')+(p.wait?' (next game)':''))}))}
+function plural(n){return n+' vote'+(n===1?'':'s')}
+function board(){
+  var r=G.players.filter(function(p){return !p.wait}).sort(function(a,b){return b.s-a.s}),mx=Math.max(1,r[0]?r[0].s:1);
+  return el('div','',r.map(function(p){var f=el('div','fill');f.style.background=p.c;f.style.width=Math.max(2,p.s/mx*100)+'%';return el('div','bar',el('div','nm',p.n),el('div','tr',f),el('div','pt',p.s))}));
+}
+function secs(){return Math.max(0,Math.ceil((endAt-Date.now())/1000))}
+setInterval(function(){var t=document.getElementById('t');if(t)t.textContent=secs()},250);
+
+function render(){
+  var k=JSON.stringify([G.phase,G.round,G.players,G.m,G.fin,G.code,G.spicy]);if(k===last){return}last=k;
+  var lobby=G.phase==='lobby',sub=G.round===3?'Final round · 300 points a vote':G.round?'Round '+G.round+' of 2'+(G.round===2?' · double points':''):'';
+  var logo=el('h1','logo','Punchline ',el('span','','Panic')),body,t=null;
+  if(endAt&&G.phase!=='loading'){t=el('div','timer',secs());t.id='t'}
+  if(lobby){
+    var boss=G.players.filter(function(p){return p.boss&&p.on})[0],need=3-G.players.length;
+    body=el('div','lobby',
+      el('div','scan',el('h2','','Scan to join'),qr(G.qr)),
+      el('div','side',el('p','or','or go to ',el('b','',G.join),' and enter'),el('div','code',G.code),chips(false),
+        el('p','hint',!G.players.length?'No app, no sign-up. Just point your phone camera at the code.':boss?boss.n+(need>0?', you’re the host. '+need+' more to go. You can add AI players from your phone.':', press Start on your phone when everyone’s in.'):'Waiting for a player to come back…')));
+  }else if(G.phase==='loading')body=el('div','mid',el('div','prompt','Writing fresh prompts…'));
+  else if(G.phase==='answer')body=el('div','mid',el('div','prompt','Look at your phone and answer your two prompts!'),chips(true));
+  else if(G.m){
+    var rv=G.phase==='reveal',card=function(i){return el('div','ans'+(rv&&(G.m.win===i)?' win':''),G.m.a[i],rv?el('div','votes',plural(G.m.v[i])+' · +'+G.m.pts[i]):null,rv?by(G.m.by[i]):null)};
+    body=el('div','mid',rv&&G.m.sweep?el('div','banner','CLEAN SWEEP!'):null,el('div','prompt',G.m.q),el('div','vs',card(0),el('div','vsx','VS'),card(1)),rv?null:el('p','hint','Vote on your phone! The two writers sit this one out.'));
+  }else if(G.phase==='final_answer')body=el('div','mid',el('div','banner','FINAL ROUND'),el('div','prompt',G.fin.q),chips(true));
+  else if(G.fin&&G.phase!=='end'){
+    var fr=G.phase==='final_reveal',best=fr?Math.max.apply(null,G.fin.o.map(function(o){return o.v})):0;
+    var p=el('div','prompt',G.fin.q);p.style.fontSize='3.2vw';p.style.marginBottom='1.6vw';
+    body=el('div','mid',p,el('div','fin'+(G.fin.o.length<7?' few':''),G.fin.o.map(function(o,i){return el('div','cell',el('div','ans'+(fr&&best>0&&o.v===best?' win':''),el('span','let','ABCDEFGH'.charAt(i)),o.t,fr?el('div','votes',plural(o.v)+' · +'+o.v*300):null,fr?by(o.by):null))})),fr?null:el('p','hint','Vote for your favourite on your phone. No voting for yourself!'));
+  }else{
+    var r=G.players.filter(function(p){return !p.wait}).sort(function(a,b){return b.s-a.s}),w=r.filter(function(p){return p.s===r[0].s});
+    body=el('div','mid',G.phase==='end'?el('div','banner','🏆 '+w.map(function(p){return p.n}).join(' & ')+(w.length>1?' tie!':' wins!')):el('div','prompt','Scores'),board());
+  }
+  app.textContent='';
+  add(app,el('div','top',el('div','',logo,sub?el('p','sub',sub):null),el('div','right',t,lobby?null:el('div','mini',qr(G.qr),el('div','','Join in',el('b','',G.code))))));
+  add(app,el('div','body',body));
+}
+})();
+</script></body></html>
