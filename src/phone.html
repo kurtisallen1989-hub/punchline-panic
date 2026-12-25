@@ -3,40 +3,43 @@
 <title>Punchline Panic</title><meta name="theme-color" content="#ff5a36">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
+:root{--bg:#ff5a36;--deep:#d93d1d;--ink:#1b1035}
+:root.xmas{--bg:#c4202f;--deep:#8c1220;--ink:#0b3a26}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#ff5a36;color:#1b1035;font:500 17px/1.4 Rubik,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 Rubik,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 #app{max-width:520px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;min-height:100dvh}
 h1,p{margin:0}
-.logo{font-weight:900;font-size:42px;line-height:1;color:#fff6e8;text-shadow:0 4px 0 #d93d1d;letter-spacing:-.02em;margin:10px 0}
+.logo{font-weight:900;font-size:42px;line-height:1;color:#fff6e8;text-shadow:0 4px 0 var(--deep);letter-spacing:-.02em;margin:10px 0}
 .logo span{color:#ffd23f}
-.card{background:#fff6e8;border-radius:22px;padding:18px;box-shadow:0 6px 0 #d93d1d;display:flex;flex-direction:column;gap:12px}
+.card{background:#fff6e8;border-radius:22px;padding:18px;box-shadow:0 6px 0 var(--deep);display:flex;flex-direction:column;gap:12px}
 .big{font-size:22px;font-weight:900;line-height:1.2}
-.q{font-size:25px;font-weight:900;line-height:1.15;color:#fff6e8;text-shadow:0 2px 0 #d93d1d}
-.card .q{color:#1b1035;text-shadow:none;font-size:23px}
+.q{font-size:25px;font-weight:900;line-height:1.15;color:#fff6e8;text-shadow:0 2px 0 var(--deep)}
+.card .q{color:var(--ink);text-shadow:none;font-size:23px}
 button,input{font:inherit}
-button{border:0;border-radius:16px;font-weight:700;min-height:52px;padding:12px 18px;background:#1b1035;color:#fff;cursor:pointer;touch-action:manipulation}
-button.go{background:#ffd23f;color:#1b1035;box-shadow:0 4px 0 #1b1035}
+button{border:0;border-radius:16px;font-weight:700;min-height:52px;padding:12px 18px;background:var(--ink);color:#fff;cursor:pointer;touch-action:manipulation}
+button.go{background:#ffd23f;color:var(--ink);box-shadow:0 4px 0 var(--ink)}
 button.go.huge{font-size:22px;min-height:66px}
 button:disabled{opacity:.5}
 button:active:not(:disabled){transform:translateY(2px)}
-button.x{min-height:44px;min-width:44px;padding:0;background:none;color:#1b1035}
-input{font-size:18px;width:100%;padding:14px;border-radius:14px;border:3px solid #1b1035;background:#fff;color:#1b1035}
+button.x{min-height:44px;min-width:44px;padding:0;background:none;color:var(--ink)}
+input{font-size:18px;width:100%;padding:14px;border-radius:14px;border:3px solid var(--ink);background:#fff;color:var(--ink)}
 #code{text-transform:uppercase;letter-spacing:.2em;font-weight:900;font-size:28px;text-align:center}
 :focus-visible{outline:4px solid #ffd23f;outline-offset:2px}
-.choice{width:100%;text-align:left;min-height:76px;font-size:20px;background:#fff6e8;color:#1b1035;overflow-wrap:anywhere;box-shadow:0 5px 0 #d93d1d}
+.choice{width:100%;text-align:left;min-height:76px;font-size:20px;background:#fff6e8;color:var(--ink);overflow-wrap:anywhere;box-shadow:0 5px 0 var(--deep)}
 .choice.sel{background:#ffd23f}
 .me{display:flex;align-items:center;gap:10px;color:#fff6e8;font-weight:700;min-height:48px}
 .dot{width:16px;height:16px;border-radius:50%;flex:none}
 .grow{flex:1}
-.timer{width:48px;height:48px;border-radius:50%;background:#1b1035;color:#ffd23f;display:grid;place-items:center;font-weight:900;font-size:19px}
+.timer{width:48px;height:48px;border-radius:50%;background:var(--ink);color:#ffd23f;display:grid;place-items:center;font-weight:900;font-size:19px}
 .who{display:flex;align-items:center;gap:10px;font-weight:700;min-height:44px}
 .off{opacity:.45}
 .note{color:#fff6e8;font-weight:700}
-.err{background:#1b1035;color:#fff;border-radius:14px;padding:12px 16px}
+.err{background:var(--ink);color:#fff;border-radius:14px;padding:12px 16px}
 .host{margin-top:auto;padding-top:20px}
-.host button{width:100%;background:#d93d1d}
+.host button{width:100%;background:var(--deep)}
 .link{color:#fff6e8;text-align:center;font-weight:700}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.xmas body{border-top:10px solid;border-image:repeating-linear-gradient(135deg,#fff6e8 0 14px,#1f8a55 14px 28px) 10}
 </style></head><body><main id="app"></main>
 <script>
 (()=>{
@@ -45,6 +48,7 @@ const get=k=>{try{return localStorage.getItem(k)||mem[k]||''}catch{return mem[k]
 function el(t,a,...kids){const e=document.createElement(t);for(const k in a||{}){const v=a[k];if(v==null||v===false)continue;if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k==='c'?'class':k,v===true?'':v)}e.append(...kids.flat().filter(x=>x!=null&&x!==false));return e}
 let key=get('pp-key');if(!key){key=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');set('pp-key',key)}
 let G=null,ws=null,code='',name='',endAt=0,last='',live=false,tries=0;
+const theme=on=>{document.documentElement.className=on?'xmas':'';document.querySelector('[name=theme-color]').content=on?'#c4202f':'#ff5a36'};theme(new Date().getMonth()===11);
 const logo=()=>el('h1',{c:'logo'},'Punchline ',el('span',null,'Panic'));
 const dot=c=>{const d=el('span',{c:'dot'});d.style.background=c;return d};
 const send=d=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(d))};
@@ -86,17 +90,18 @@ function answer(q,extra,meta){
 function render(){
   if(!G){app.replaceChildren(logo(),el('div',{c:'card big'},'Joining…'));return}
   const y=G.you,me=G.players.find(p=>p.id===y.id)||{n:name,c:'#fff',s:0};
-  const k=JSON.stringify([G.phase,G.gid,G.round,y,me.s,me.n,G.m,G.fin,G.phase==='lobby'?[G.players,G.spicy]:0]);
-  if(k===last)return;last=k;
+  const k=JSON.stringify([G.phase,G.gid,G.round,y,me.s,me.n,G.m,G.fin,G.phase==='lobby'?[G.players,G.spicy]:0,G.xmas]);
+  if(k===last)return;last=k;theme(G.xmas);
   let b;const watch=(h,p)=>el('div',{c:'card'},el('p',{c:'big'},h),p?el('p',null,p):null);
   switch(G.phase){
     case'lobby':{const need=3-G.players.length;
       b=[el('div',{c:'card'},el('p',{c:'big'},y.boss?'You’re the host 👑':'You’re in! 🎉'),y.boss?null:el('p',null,(G.players.find(p=>p.boss)||{n:'The host'}).n+' will start the game.'),
         G.players.map(p=>el('div',{c:'who'+(p.on?'':' off')},dot(p.c),el('span',{c:'grow'},p.n+(p.id===y.id?' (you)':'')),y.boss&&p.id!==y.id?el('button',{c:'x','aria-label':'Remove '+p.n,onclick:()=>send({t:'kick',id:p.id})},'✕'):null)))];
       if(y.boss)b.push(el('button',{c:'go huge',disabled:need>0,onclick:()=>send({t:'start'})},need>0?'Need '+need+' more to start':'Start the game'),
-        el('div',{c:'two'},el('button',{disabled:G.players.length>=8,onclick:()=>send({t:'ai'})},'+ AI player'),el('button',{onclick:()=>send({t:'mode'})},G.spicy?'Mode: Cheeky':'Mode: Family')));
+        el('div',{c:'two'},el('button',{disabled:G.players.length>=8,onclick:()=>send({t:'ai'})},'+ AI player'),el('button',{onclick:()=>send({t:'mode'})},G.spicy?'Mode: Cheeky':'Mode: Family')),
+        el('button',{onclick:()=>send({t:'theme'})},G.xmas?'Theme: Christmas 🎄':'Theme: Classic'));
       break}
-    case'loading':b=watch('Get ready…','Fresh prompts are on the way.');break;
+    case'loading':b=watch('Get ready…',G.xmas?'The elves are writing your prompts.':'Fresh prompts are on the way.');break;
     case'answer':{if(!y.todo){b=watch('You’re in the next game','You can still vote in this one.');break}
       const todo=y.todo.filter(x=>!x.ok);b=todo.length?answer(todo[0].q,el('p',null,'Prompt '+(y.todo.length-todo.length+1)+' of '+y.todo.length),{qi:todo[0].qi}):watch('Answers locked in ✓','Look at the TV while the others finish.');break}
     case'vote':b=y.mine?watch('This one’s yours 🤫','Keep a straight face while everyone votes.'):[el('div',{c:'q'},G.m.q),G.m.a.map((a,i)=>el('button',{c:'choice'+(y.vote===i?' sel':''),'aria-pressed':String(y.vote===i),onclick:()=>send({t:'vote',i:G.m.i,pick:i})},a)),el('p',{c:'note'},y.vote!=null?'Vote in!':'Tap your favourite.')];break;

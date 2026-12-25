@@ -3,41 +3,43 @@
 <title>Punchline Panic</title>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
+:root{--bg:#ff5a36;--deep:#d93d1d;--ink:#1b1035}
+:root.xmas{--bg:#c4202f;--deep:#8c1220;--ink:#0b3a26}
 /* Sized in vw and kept to old-browser CSS (no flex gap, no clamp) so built-in TV browsers can draw it. */
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:#ff5a36;color:#1b1035;font:500 1.7vw/1.35 Rubik,system-ui,Arial,sans-serif;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:500 1.7vw/1.35 Rubik,system-ui,Arial,sans-serif;overflow:hidden}
 h1,h2,p{margin:0}
 #app{height:100%;padding:3vw 4vw;display:flex;flex-direction:column}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:2.2vw}
-.logo{font-weight:900;font-size:4.4vw;line-height:1;color:#fff6e8;text-shadow:0 .35vw 0 #d93d1d;letter-spacing:-.02em}
+.logo{font-weight:900;font-size:4.4vw;line-height:1;color:#fff6e8;text-shadow:0 .35vw 0 var(--deep);letter-spacing:-.02em}
 .logo span{color:#ffd23f}
 .sub{color:#fff6e8;font-size:1.8vw;font-weight:700;margin-top:.5vw}
 .right{display:flex;align-items:center}
-.timer{width:7vw;height:7vw;border-radius:50%;background:#1b1035;color:#ffd23f;font-size:3.2vw;font-weight:900;line-height:7vw;text-align:center;margin-right:1.6vw}
-.mini{display:flex;align-items:center;background:#1b1035;color:#fff;border-radius:1.2vw;padding:.7vw}
+.timer{width:7vw;height:7vw;border-radius:50%;background:var(--ink);color:#ffd23f;font-size:3.2vw;font-weight:900;line-height:7vw;text-align:center;margin-right:1.6vw}
+.mini{display:flex;align-items:center;background:var(--ink);color:#fff;border-radius:1.2vw;padding:.7vw}
 .mini svg{width:6vw;height:6vw;display:block;border-radius:.5vw}
 .mini div{padding:0 1vw;font-size:1.2vw}
 .mini b{display:block;color:#ffd23f;font-size:2.6vw;line-height:1.1;letter-spacing:.08em}
 .body{flex:1;min-height:0}
 .mid{height:100%;display:flex;flex-direction:column;justify-content:center}
 .lobby{display:flex;align-items:stretch;height:100%}
-.scan{background:#fff6e8;border-radius:2vw;padding:2vw;width:31vw;text-align:center;box-shadow:0 .6vw 0 #d93d1d;margin-right:3vw;align-self:center}
+.scan{background:#fff6e8;border-radius:2vw;padding:2vw;width:31vw;text-align:center;box-shadow:0 .6vw 0 var(--deep);margin-right:3vw;align-self:center}
 .scan svg{width:26vw;height:26vw;display:block;margin:0 auto}
 .scan h2{font-size:2.5vw;font-weight:900;margin-bottom:.8vw}
 .side{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
 .or{color:#fff6e8;font-weight:700;font-size:2vw}
 .or b{color:#ffd23f}
-.code{color:#fff6e8;font-weight:900;font-size:9vw;line-height:1.05;letter-spacing:.08em;text-shadow:0 .5vw 0 #d93d1d;margin-bottom:1.6vw}
+.code{color:#fff6e8;font-weight:900;font-size:9vw;line-height:1.05;letter-spacing:.08em;text-shadow:0 .5vw 0 var(--deep);margin-bottom:1.6vw}
 .chips{display:flex;flex-wrap:wrap;margin:-.5vw}
-.chip{display:flex;align-items:center;margin:.5vw;border-radius:9vw;padding:.7vw 1.5vw;font-weight:700;font-size:1.9vw;background:#1b1035;color:#fff}
+.chip{display:flex;align-items:center;margin:.5vw;border-radius:9vw;padding:.7vw 1.5vw;font-weight:700;font-size:1.9vw;background:var(--ink);color:#fff}
 .chip.off{opacity:.45}
 .dot{width:1.2vw;height:1.2vw;border-radius:50%;margin-right:.8vw;flex:none}
 .hint{color:#fff6e8;font-weight:700;font-size:2vw;margin-top:1.8vw}
-.prompt{font-size:4.2vw;font-weight:900;line-height:1.1;color:#fff6e8;text-shadow:0 .3vw 0 #d93d1d;margin-bottom:2.4vw}
+.prompt{font-size:4.2vw;font-weight:900;line-height:1.1;color:#fff6e8;text-shadow:0 .3vw 0 var(--deep);margin-bottom:2.4vw}
 .vs{display:flex;align-items:stretch}
-.vsx{align-self:center;font-size:4vw;font-weight:900;color:#ffd23f;text-shadow:0 .3vw 0 #d93d1d;padding:0 1.8vw}
-.ans{flex:1 1 0;min-width:0;background:#fff6e8;border-radius:2vw;padding:2.2vw;font-size:3.2vw;line-height:1.15;font-weight:900;box-shadow:0 .6vw 0 #d93d1d;overflow-wrap:break-word;word-wrap:break-word}
+.vsx{align-self:center;font-size:4vw;font-weight:900;color:#ffd23f;text-shadow:0 .3vw 0 var(--deep);padding:0 1.8vw}
+.ans{flex:1 1 0;min-width:0;background:#fff6e8;border-radius:2vw;padding:2.2vw;font-size:3.2vw;line-height:1.15;font-weight:900;box-shadow:0 .6vw 0 var(--deep);overflow-wrap:break-word;word-wrap:break-word}
 .win{background:#ffd23f;animation:pop .5s}
 .by{display:flex;align-items:center;font-size:1.8vw;font-weight:700;margin-top:.5vw}
 .votes{font-size:1.9vw;font-weight:700;margin-top:1.4vw}
@@ -52,12 +54,23 @@ h1,h2,p{margin:0}
 .fin.few .cell{width:33.33%}
 .fin .ans{font-size:2.1vw;padding:1.4vw;height:100%}
 .fin .votes,.fin .by{font-size:1.5vw;margin-top:.6vw}
-.let{display:inline-block;width:1.6em;line-height:1.6em;text-align:center;border-radius:50%;background:#1b1035;color:#ffd23f;font-size:.75em;margin-right:.4em}
-.snd{position:fixed;left:4vw;bottom:1.2vw;border:0;border-radius:9vw;background:#1b1035;color:#fff;font:700 1.4vw Rubik,Arial,sans-serif;padding:.7vw 1.6vw;cursor:pointer}
+.let{display:inline-block;width:1.6em;line-height:1.6em;text-align:center;border-radius:50%;background:var(--ink);color:#ffd23f;font-size:.75em;margin-right:.4em}
+.snd{position:fixed;left:4vw;bottom:1.2vw;border:0;border-radius:9vw;background:var(--ink);color:#fff;font:700 1.4vw Rubik,Arial,sans-serif;padding:.7vw 1.6vw;cursor:pointer}
 .snd:focus{outline:.35vw solid #ffd23f}
-.net{position:fixed;right:4vw;bottom:1.2vw;background:#1b1035;color:#fff;border-radius:9vw;padding:.7vw 1.6vw;font-weight:700;font-size:1.4vw}
+.net{position:fixed;right:4vw;bottom:1.2vw;background:var(--ink);color:#fff;border-radius:9vw;padding:.7vw 1.6vw;font-weight:700;font-size:1.4vw}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+#lights,#snow{display:none}
+.xmas #lights{display:flex;justify-content:space-between;position:fixed;top:0;left:0;right:0;padding:0 1vw;border-top:.35vw solid #0b3a26;z-index:2}
+#lights i{width:1.1vw;height:1.7vw;border-radius:40% 40% 50% 50%;animation:glow 2.4s infinite}
+#lights i:nth-child(4n+1){background:#ffd23f}#lights i:nth-child(4n+2){background:#4fd08a;animation-delay:.6s}#lights i:nth-child(4n+3){background:#fff6e8;animation-delay:1.2s}#lights i:nth-child(4n){background:#7bdff2;animation-delay:1.8s}
+@keyframes glow{0%,100%{opacity:1}50%{opacity:.45}}
+.xmas #snow{display:block;position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden;pointer-events:none}
+#snow i{position:absolute;top:-2vw;border-radius:50%;background:#fff;opacity:.5;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(4vw,60vw)}}
+@media (prefers-reduced-motion:reduce){#snow{display:none!important}}
+#app{position:relative;z-index:1}
 </style></head><body>
+<div id="snow" aria-hidden="true"></div><div id="lights" aria-hidden="true"></div>
 <div id="app"><h1 class="logo">Punchline <span>Panic</span></h1><p class="sub">Loading the stage…</p></div>
 <button class="snd" id="snd" hidden>Press OK for the host's voice</button>
 <div class="net" id="net" hidden>Reconnecting…</div>
@@ -74,6 +87,10 @@ var key=get('pp-tv');if(!key){key=rnd(24,'abcdefghijkmnpqrstuvwxyz23456789');set
 function newCode(){var c=rnd(4,'BCDFGHJKLMNPQRSTVWXZ');set('pp-code',c);return c}
 var code=get('pp-code')||newCode();
 
+function theme(on){document.documentElement.className=on?'xmas':''}
+theme(new Date().getMonth()===11);
+(function(){var i,e;for(i=0;i<24;i++)document.getElementById('lights').appendChild(document.createElement('i'));
+for(i=0;i<26;i++){e=document.createElement('i');var z=.4+Math.random()*.7,t=9+Math.random()*10;e.style.width=e.style.height=z+'vw';e.style.left=Math.random()*100-4+'vw';e.style.animationDuration=t+'s';e.style.animationDelay=-Math.random()*t+'s';document.getElementById('snow').appendChild(e)}})();
 function connect(){
   var s=ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/ws?role=tv&code='+code+'&k='+key);
   s.onmessage=function(e){
@@ -96,7 +113,7 @@ function voices(){return synth&&window.SpeechSynthesisUtterance?synth.getVoices(
 function offer(){if(!voiceOn&&voices().length){snd.hidden=false;snd.focus()}}
 if(synth){offer();synth.onvoiceschanged=offer}
 function say(t){if(!voiceOn||!t)return;synth.cancel();var u=new SpeechSynthesisUtterance(t.replace(/[^\u0000-\u024f\u2019\u2026]/g,' '));var v=voices().filter(function(x){return /^en/i.test(x.lang)})[0];if(v)u.voice=v;u.rate=1.02;synth.speak(u)}
-function turnOn(){if(voiceOn||!voices().length)return;voiceOn=true;snd.hidden=true;say('Welcome to Punchline Panic!')}
+function turnOn(){if(voiceOn||!voices().length)return;voiceOn=true;snd.hidden=true;say((G&&G.xmas?'Merry Christmas, and welcome':'Welcome')+' to Punchline Panic!')}
 snd.onclick=turnOn;
 document.addEventListener('keydown',function(e){if(e.keyCode===13)turnOn()});
 function wake(){if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').catch(function(){})}
@@ -107,7 +124,7 @@ function qr(rows){
   s.setAttribute('viewBox','0 0 '+(n+2*q)+' '+(n+2*q));s.setAttribute('shape-rendering','crispEdges');
   b.setAttribute('width','100%');b.setAttribute('height','100%');b.setAttribute('fill','#fff');
   for(var y=0;y<n;y++)for(var x=0;x<n;x++)if(rows[y].charAt(x)==='1')d+='M'+(x+q)+' '+(y+q)+'h1v1h-1z';
-  p.setAttribute('d',d);p.setAttribute('fill','#1b1035');s.appendChild(b);s.appendChild(p);return s;
+  p.setAttribute('d',d);p.setAttribute('fill',G.xmas?'#0b3a26':'#1b1035');s.appendChild(b);s.appendChild(p);return s;
 }
 function P(id){return G.players.filter(function(p){return p.id===id})[0]||{n:'Someone',c:'#fff'}}
 function dot(c){var d=el('span','dot');d.style.background=c;return d}
@@ -122,17 +139,17 @@ function secs(){return Math.max(0,Math.ceil((endAt-Date.now())/1000))}
 setInterval(function(){var t=document.getElementById('t');if(t)t.textContent=secs()},250);
 
 function render(){
-  var k=JSON.stringify([G.phase,G.round,G.players,G.m,G.fin,G.code,G.spicy]);if(k===last){return}last=k;
+  var k=JSON.stringify([G.phase,G.round,G.players,G.m,G.fin,G.code,G.spicy,G.xmas]);if(k===last){return}last=k;theme(G.xmas);
   var lobby=G.phase==='lobby',sub=G.round===3?'Final round · 300 points a vote':G.round?'Round '+G.round+' of 2'+(G.round===2?' · double points':''):'';
   var logo=el('h1','logo','Punchline ',el('span','','Panic')),body,t=null;
   if(endAt&&G.phase!=='loading'){t=el('div','timer',secs());t.id='t'}
   if(lobby){
     var boss=G.players.filter(function(p){return p.boss&&p.on})[0],need=3-G.players.length;
     body=el('div','lobby',
-      el('div','scan',el('h2','','Scan to join'),qr(G.qr)),
+      el('div','scan',el('h2','',G.xmas?'🎄 Scan to join 🎄':'Scan to join'),qr(G.qr)),
       el('div','side',el('p','or','or go to ',el('b','',G.join),' and enter'),el('div','code',G.code),chips(false),
         el('p','hint',!G.players.length?'No app, no sign-up. Just point your phone camera at the code.':boss?boss.n+(need>0?', you’re the host. '+need+' more to go. You can add AI players from your phone.':', press Start on your phone when everyone’s in.'):'Waiting for a player to come back…')));
-  }else if(G.phase==='loading')body=el('div','mid',el('div','prompt','Writing fresh prompts…'));
+  }else if(G.phase==='loading')body=el('div','mid',el('div','prompt',G.xmas?'The elves are writing your prompts…':'Writing fresh prompts…'));
   else if(G.phase==='answer')body=el('div','mid',el('div','prompt','Look at your phone and answer your two prompts!'),chips(true));
   else if(G.m){
     var rv=G.phase==='reveal',card=function(i){return el('div','ans'+(rv&&(G.m.win===i)?' win':''),G.m.a[i],rv?el('div','votes',plural(G.m.v[i])+' · +'+G.m.pts[i]):null,rv?by(G.m.by[i]):null)};
@@ -144,10 +161,10 @@ function render(){
     body=el('div','mid',p,el('div','fin'+(G.fin.o.length<7?' few':''),G.fin.o.map(function(o,i){return el('div','cell',el('div','ans'+(fr&&best>0&&o.v===best?' win':''),el('span','let','ABCDEFGH'.charAt(i)),o.t,fr?el('div','votes',plural(o.v)+' · +'+o.v*300):null,fr?by(o.by):null))})),fr?null:el('p','hint','Vote for your favourite on your phone. No voting for yourself!'));
   }else{
     var r=G.players.filter(function(p){return !p.wait}).sort(function(a,b){return b.s-a.s}),w=r.filter(function(p){return p.s===r[0].s});
-    body=el('div','mid',G.phase==='end'?el('div','banner','🏆 '+w.map(function(p){return p.n}).join(' & ')+(w.length>1?' tie!':' wins!')):el('div','prompt','Scores'),board());
+    body=el('div','mid',G.phase==='end'?el('div','banner',(G.xmas?'🎅 ':'🏆 ')+w.map(function(p){return p.n}).join(' & ')+(w.length>1?' tie!':' wins!')):el('div','prompt','Scores'),board());
   }
   app.textContent='';
-  add(app,el('div','top',el('div','',logo,sub?el('p','sub',sub):null),el('div','right',t,lobby?null:el('div','mini',qr(G.qr),el('div','','Join in',el('b','',G.code))))));
+  add(app,el('div','top',el('div','',logo,sub||G.xmas?el('p','sub',sub||'Christmas Edition'):null),el('div','right',t,lobby?null:el('div','mini',qr(G.qr),el('div','','Join in',el('b','',G.code))))));
   add(app,el('div','body',body));
 }
 })();
