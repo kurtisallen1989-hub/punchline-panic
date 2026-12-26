@@ -84,22 +84,23 @@ const secs=()=>Math.max(0,Math.ceil((endAt-Date.now())/1000));
 setInterval(()=>{const t=document.getElementById('t');if(t)t.textContent=secs()},250);
 
 function answer(q,extra,meta){
-  const i=el('input',{maxlength:60,placeholder:'Your funniest answer','aria-label':'Your answer',autocomplete:'off',enterkeyhint:'send'});
+  const i=el('input',{'data-q':q,maxlength:60,placeholder:'Your funniest answer','aria-label':'Your answer',autocomplete:'off',enterkeyhint:'send'});
   return el('form',{c:'card',onsubmit:e=>{e.preventDefault();const t=i.value.trim();if(!t){i.focus();return}send({t:'answer',text:t,...meta})}},extra,el('div',{c:'q'},q),i,el('button',{c:'go'},'Send it'));
 }
 function render(){
   if(!G){app.replaceChildren(logo(),el('div',{c:'card big'},'Joining…'));return}
   const y=G.you,me=G.players.find(p=>p.id===y.id)||{n:name,c:'#fff',s:0};
-  const k=JSON.stringify([G.phase,G.gid,G.round,y,me.s,me.n,G.m,G.fin,G.phase==='lobby'?[G.players,G.spicy]:0,G.xmas]);
+  const k=JSON.stringify([G.phase,G.gid,G.round,y,me.s,me.n,G.m,G.fin,G.phase==='lobby'?[G.players,G.spicy]:0,G.xmas,G.music]);
   if(k===last)return;last=k;theme(G.xmas);
+  const half=app.querySelector('input[data-q]');
   let b;const watch=(h,p)=>el('div',{c:'card'},el('p',{c:'big'},h),p?el('p',null,p):null);
   switch(G.phase){
     case'lobby':{const need=3-G.players.length;
-      b=[el('div',{c:'card'},el('p',{c:'big'},y.boss?'You’re the host 👑':'You’re in! 🎉'),y.boss?null:el('p',null,(G.players.find(p=>p.boss)||{n:'The host'}).n+' will start the game.'),
+      b=[el('div',{c:'card'},el('p',{c:'big'},y.boss?'You’re the host 👑':'You’re in! 🎉'),y.boss?null:el('p',null,'Tap Start when everyone’s name is on the TV.'),
         G.players.map(p=>el('div',{c:'who'+(p.on?'':' off')},dot(p.c),el('span',{c:'grow'},p.n+(p.id===y.id?' (you)':'')),y.boss&&p.id!==y.id?el('button',{c:'x','aria-label':'Remove '+p.n,onclick:()=>send({t:'kick',id:p.id})},'✕'):null)))];
-      if(y.boss)b.push(el('button',{c:'go huge',disabled:need>0,onclick:()=>send({t:'start'})},need>0?'Need '+need+' more to start':'Start the game'),
-        el('div',{c:'two'},el('button',{disabled:G.players.length>=8,onclick:()=>send({t:'ai'})},'+ AI player'),el('button',{onclick:()=>send({t:'mode'})},G.spicy?'Mode: Cheeky':'Mode: Family')),
-        el('button',{onclick:()=>send({t:'theme'})},G.xmas?'Theme: Christmas 🎄':'Theme: Classic'));
+      b.unshift(el('button',{c:'go huge',disabled:need>0,onclick:()=>send({t:'start'})},need>0?'Need '+need+' more to start':'Start the game'));
+      if(y.boss)b.push(el('div',{c:'two'},el('button',{disabled:G.players.length>=8,onclick:()=>send({t:'ai'})},'+ AI player'),el('button',{onclick:()=>send({t:'mode'})},G.spicy?'Mode: Cheeky':'Mode: Family')),
+        el('button',{onclick:()=>send({t:'theme'})},G.xmas?'Theme: Christmas 🎄':'Theme: Classic'),el('button',{onclick:()=>send({t:'music'})},G.music?'Music: On 🎵':'Music: Off 🔇'));
       break}
     case'loading':b=watch('Get ready…',G.xmas?'The elves are writing your prompts.':'Fresh prompts are on the way.');break;
     case'answer':{if(!y.todo){b=watch('You’re in the next game','You can still vote in this one.');break}
@@ -108,13 +109,13 @@ function render(){
     case'final_answer':b=me.wait?watch('Final round','Get ready to vote.'):y.ok?watch('Final answer locked ✓','Watch the TV.'):answer(G.fin.q,el('p',{c:'big'},'FINAL ROUND'),{});break;
     case'final_vote':b=[el('div',{c:'q'},G.fin.q),G.fin.o.map((o,i)=>i===y.mine?null:el('button',{c:'choice'+(y.vote===i?' sel':''),'aria-pressed':String(y.vote===i),onclick:()=>send({t:'vote',pick:i})},'ABCDEFGH'[i]+'. '+o.t)),el('p',{c:'note'},y.vote!=null?'Vote in!':'Pick your favourite. Yours is hidden.')];break;
     case'end':{const r=G.players.filter(p=>!p.wait).sort((a,b)=>b.s-a.s),pos=1+r.filter(p=>p.s>me.s).length;
-      b=[me.wait?watch('That’s the game!','You’re in the next one.'):watch(pos===1?'🏆 You won!':'You finished #'+pos+' of '+r.length,y.boss?null:'The host can start another game.'),y.boss?el('button',{c:'go huge',onclick:()=>send({t:'again'})},'Play again'):null];break}
+      b=[me.wait?watch('That’s the game!','You’re in the next one.'):watch(pos===1?'🏆 You won!':'You finished #'+pos+' of '+r.length,null),el('button',{c:'go huge',onclick:()=>send({t:'again'})},'Play again')];break}
     default:b=watch('👀 Eyes on the TV!');
   }
   const canSkip=y.boss&&!['lobby','loading','end'].includes(G.phase);
   app.replaceChildren(el('div',{c:'me'},dot(me.c),me.n,el('span',{c:'grow'}),G.phase==='lobby'?'':me.s+' pts',endAt&&G.phase!=='loading'?el('span',{c:'timer',id:'t'},String(secs())):''),
-    ...[b].flat(2).filter(Boolean),canSkip?el('div',{c:'host'},el('button',{onclick:()=>send({t:'skip'})},'Skip ahead')):'');
-  const i=app.querySelector('input');if(i)i.focus({preventScroll:true});else scrollTo(0,0);
+    ...[b].flat(2).filter(Boolean),canSkip?el('div',{c:'host two'},el('button',{onclick:()=>send({t:'music'})},G.music?'Music: On 🎵':'Music: Off 🔇'),el('button',{onclick:()=>send({t:'skip'})},'Skip ahead')):'');
+  const i=app.querySelector('input');if(i&&half&&half.dataset.q===i.dataset.q)i.value=half.value;if(i)i.focus({preventScroll:true});else scrollTo(0,0);
 }
 form();
 })();

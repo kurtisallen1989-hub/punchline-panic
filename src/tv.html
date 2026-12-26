@@ -55,9 +55,11 @@ h1,h2,p{margin:0}
 .fin .ans{font-size:2.1vw;padding:1.4vw;height:100%}
 .fin .votes,.fin .by{font-size:1.5vw;margin-top:.6vw}
 .let{display:inline-block;width:1.6em;line-height:1.6em;text-align:center;border-radius:50%;background:var(--ink);color:#ffd23f;font-size:.75em;margin-right:.4em}
-.snd{position:fixed;left:4vw;bottom:1.2vw;border:0;border-radius:9vw;background:var(--ink);color:#fff;font:700 1.4vw Rubik,Arial,sans-serif;padding:.7vw 1.6vw;cursor:pointer}
+.start{display:block;border:0;border-radius:1.4vw;background:#ffd23f;color:var(--ink);font:900 2.8vw Rubik,Arial,sans-serif;padding:1vw 2.6vw;margin-top:1.8vw;align-self:flex-start;cursor:pointer;box-shadow:0 .5vw 0 var(--deep)}
+.start:focus{outline:.4vw solid #fff6e8;outline-offset:.3vw}
+.snd{z-index:3;position:fixed;right:4vw;bottom:1.2vw;border:0;border-radius:9vw;background:var(--ink);color:#fff;font:700 1.4vw Rubik,Arial,sans-serif;padding:.7vw 1.6vw;cursor:pointer}
 .snd:focus{outline:.35vw solid #ffd23f}
-.net{position:fixed;right:4vw;bottom:1.2vw;background:var(--ink);color:#fff;border-radius:9vw;padding:.7vw 1.6vw;font-weight:700;font-size:1.4vw}
+.net{z-index:3;position:fixed;right:4vw;bottom:5vw;background:var(--ink);color:#fff;border-radius:9vw;padding:.7vw 1.6vw;font-weight:700;font-size:1.4vw}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 #lights,#snow{display:none}
 .xmas #lights{display:flex;justify-content:space-between;position:fixed;top:0;left:0;right:0;padding:0 1vw;border-top:.35vw solid #0b3a26;z-index:2}
@@ -72,12 +74,12 @@ h1,h2,p{margin:0}
 </style></head><body>
 <div id="snow" aria-hidden="true"></div><div id="lights" aria-hidden="true"></div>
 <div id="app"><h1 class="logo">Punchline <span>Panic</span></h1><p class="sub">Loading the stage…</p></div>
-<button class="snd" id="snd" hidden>Press OK for the host's voice</button>
+<button class="snd" id="snd" hidden>🔊 Press OK for music and sound</button>
 <div class="net" id="net" hidden>Reconnecting…</div>
 <script>
 (function(){
 var app=document.getElementById('app'),snd=document.getElementById('snd'),net=document.getElementById('net');
-var G=null,endAt=0,last='',ws=null,tries=0,spoken=null,voiceOn=false,mem={};
+var G=null,endAt=0,last='',ws=null,tries=0,spoken=null,mem={};
 function el(t,c){var e=document.createElement(t);if(c)e.className=c;for(var i=2;i<arguments.length;i++)add(e,arguments[i]);return e}
 function add(e,k){if(k==null||k===false)return;if(Array.isArray(k)){k.forEach(function(x){add(e,x)});return}e.appendChild(k.nodeType?k:document.createTextNode(String(k)))}
 function get(k){try{return localStorage.getItem(k)||mem[k]}catch(e){return mem[k]}}
@@ -98,8 +100,9 @@ function connect(){
     var d=JSON.parse(e.data);
     if(d.err){if(d.err==='taken')code=newCode();return}
     tries=0;net.hidden=true;
-    var first=!G;G=d;endAt=d.left?Date.now()+d.left:0;
+    var first=!G,was=G&&G.phase;G=d;endAt=d.left?Date.now()+d.left:0;
     if(d.sayId!==spoken){spoken=d.sayId;if(!first)say(d.say)}
+    level();if(!first&&was!==d.phase){if(d.phase==='reveal'||d.phase==='final_reveal')sting([72,76,79,84],.09);else if(d.phase==='end')sting([67,72,76,79,84,88],.11)}
     render();
   };
   s.onclose=function(){if(s!==ws)return;if(G)net.hidden=false;tries++;setTimeout(connect,Math.min(5000,400*tries))};
@@ -107,14 +110,83 @@ function connect(){
 connect();
 setInterval(function(){if(ws&&ws.readyState===1)ws.send('ping')},25000);
 
-/* Voice: uses whatever speech the TV has. Browsers want one button press first. */
-var synth=window.speechSynthesis;
+/* Music: synthesized here, so nothing to download. The carols are traditional; the classic tune is original.
+   Each tune is "note:beats" (r = rest), with one chord per bar. */
+var TUNES={
+  jingle:{bpm:176,bar:4,c:'C C C C F C D G C C C C F C G C',m:'e5:1 e5:1 e5:2 e5:1 e5:1 e5:2 e5:1 g5:1 c5:1.5 d5:.5 e5:4 f5:1 f5:1 f5:1.5 f5:.5 f5:1 e5:1 e5:1 e5:.5 e5:.5 e5:1 d5:1 d5:1 e5:1 d5:2 g5:2 e5:1 e5:1 e5:2 e5:1 e5:1 e5:2 e5:1 g5:1 c5:1.5 d5:.5 e5:4 f5:1 f5:1 f5:1.5 f5:.5 f5:1 e5:1 e5:1 e5:.5 e5:.5 g5:1 g5:1 f5:1 d5:1 c5:4'},
+  deck:{bpm:150,bar:4,c:'C C G C C C G C G C G G C C F C',m:'g5:1.5 f5:.5 e5:1 d5:1 c5:1 d5:1 e5:1 c5:1 d5:.5 e5:.5 f5:.5 d5:.5 e5:1.5 d5:.5 c5:1 b4:1 c5:2 g5:1.5 f5:.5 e5:1 d5:1 c5:1 d5:1 e5:1 c5:1 d5:.5 e5:.5 f5:.5 d5:.5 e5:1.5 d5:.5 c5:1 b4:1 c5:2 d5:1.5 e5:.5 f5:1 d5:1 e5:1.5 f5:.5 g5:1 d5:1 e5:.5 f#5:.5 g5:1 a5:.5 b5:.5 c6:1 b5:1 a5:1 g5:2 g5:1.5 f5:.5 e5:1 d5:1 c5:1 d5:1 e5:1 c5:1 a5:.5 a5:.5 a5:.5 a5:.5 g5:1.5 f5:.5 e5:1 d5:1 c5:2'},
+  wish:{bpm:168,bar:3,c:'C C F D G E Am G C C F D G E Am G C',m:'r:2 g4:1 c5:1 c5:.5 d5:.5 c5:.5 b4:.5 a4:1 a4:1 a4:1 d5:1 d5:.5 e5:.5 d5:.5 c5:.5 b4:1 g4:1 g4:1 e5:1 e5:.5 f5:.5 e5:.5 d5:.5 c5:1 a4:1 g4:.5 g4:.5 a4:1 d5:1 b4:1 c5:2 g4:1 c5:1 c5:.5 d5:.5 c5:.5 b4:.5 a4:1 a4:1 a4:1 d5:1 d5:.5 e5:.5 d5:.5 c5:.5 b4:1 g4:1 g4:1 e5:1 e5:.5 f5:.5 e5:.5 d5:.5 c5:1 a4:1 g4:.5 g4:.5 a4:1 d5:1 b4:1 c5:3'},
+  panic:{bpm:138,bar:4,c:'Am Am F G Am Am F E Am C F G Am C E Am',m:'a4:.5 r:.5 c5:.5 a4:.5 r:.5 e5:.5 d5:.5 c5:.5 r:.5 a4:.5 g4:.5 a4:.5 r:2 f4:.5 a4:.5 c5:.5 r:.5 c5:.5 a4:.5 c5:1 d5:.5 b4:.5 g4:.5 r:.5 g5:1 r:1 a4:.5 r:.5 c5:.5 a4:.5 r:.5 e5:.5 d5:.5 c5:.5 r:.5 a4:.5 g4:.5 a4:.5 r:2 f5:.5 e5:.5 c5:.5 r:.5 a4:.5 c5:.5 a4:1 g#4:.5 b4:.5 e5:1 r:2 e5:.5 e5:.5 r:.5 a5:.5 r:.5 g5:.5 e5:1 g5:.5 e5:.5 c5:1 r:.5 c5:.5 e5:1 f5:.5 f5:.5 r:.5 a5:.5 r:.5 f5:.5 c5:1 d5:.5 g5:.5 r:.5 b4:.5 d5:1 r:1 e5:.5 e5:.5 r:.5 a5:.5 r:.5 g5:.5 e5:1 g5:.5 e5:.5 c5:1 r:.5 c5:.5 e5:1 g#4:.5 b4:.5 d5:.5 e5:.5 r:.5 b4:.5 g#4:1 a4:1 a4:.5 r:.5 a4:1 r:1'}
+};
+var CH={C:[48,52,55],D:[50,54,57],E:[52,56,59],F:[53,57,60],G:[43,47,50],Am:[45,48,52]};
+var AC=null,out,music,noise,soundOn=false,cur=null,nextT=0,idx=0,ducked=false,lastTick=-1;
+function midi(n){var m=/^([a-g])(#?)(\d)$/.exec(n);return 12*(+m[3]+1)+{c:0,d:2,e:4,f:5,g:7,a:9,b:11}[m[1]]+(m[2]?1:0)}
+Object.keys(TUNES).forEach(function(k){
+  var T=TUNES[k],ev=[],b=0;
+  T.m.split(' ').forEach(function(x){var p=x.split(':'),d=+p[1];if(p[0]!=='r')ev.push([b,'lead',midi(p[0]),d]);b+=d});
+  T.c.split(' ').forEach(function(c,i){var B=i*T.bar,n=CH[c];ev.push([B,'bass',n[0]-12,1]);if(T.bar===4)ev.push([B+2,'bass',n[2]-12,1]);
+    for(var q=1;q<T.bar;q+=T.bar===4?2:1)n.forEach(function(x){ev.push([B+q,'chord',x+12,.5])});
+    for(q=0;q<T.bar;q++){ev.push([B+q,'shake',1]);ev.push([B+q+.5,'shake',.45])}});
+  T.ev=ev.sort(function(x,y){return x[0]-y[0]});T.len=b;
+});
+function hz(m){return 440*Math.pow(2,(m-69)/12)}
+function tone(type,f,t,d,v,to){var o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(to);o.start(t);o.stop(t+d+.02)}
+function shake(t,v){var s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noise;f.type='highpass';f.frequency.value=7500;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+.07);s.connect(f);f.connect(g);g.connect(music);s.start(t);s.stop(t+.08)}
+function want(){
+  if(!G||G.music===false)return null;
+  var p=G.phase;
+  if(!G.xmas)return'panic';
+  if(p==='lobby'||p==='loading')return'jingle';
+  if(p==='answer')return G.round===1?'deck':'wish';
+  if(p==='final_answer')return'jingle';
+  if(p==='scores'||p==='end')return'wish';
+  return'deck';
+}
+function level(){
+  if(!music)return;
+  var p=G&&G.phase,v=want()?(p==='lobby'||p==='end'||p==='scores'?.5:p==='vote'||p==='final_vote'?.2:.34):0;
+  music.gain.setTargetAtTime(ducked?Math.min(v,.1):v,AC.currentTime,.12);
+}
+function pump(){
+  if(!soundOn||AC.state!=='running')return;
+  var w=want();if(w!==cur){cur=w;idx=0;nextT=AC.currentTime+.15}
+  if(!cur)return;
+  var T=TUNES[cur],spb=60/T.bpm;
+  if(AC.currentTime-nextT>T.len*spb+1){nextT=AC.currentTime+.1;idx=0}
+  for(;;){
+    var e=T.ev[idx],t=nextT+e[0]*spb;if(t>AC.currentTime+.45)break;
+    if(t>=AC.currentTime-.02){t=Math.max(t,AC.currentTime);
+      if(e[1]==='lead'){var d=Math.max(.22,e[3]*spb*1.15);tone('triangle',hz(e[2]),t,d,.3,music);if(G.xmas)tone('sine',hz(e[2]+12),t,d*.8,.1,music)}
+      else if(e[1]==='bass')tone('triangle',hz(e[2]),t,.35,.34,music);
+      else if(e[1]==='chord')tone('triangle',hz(e[2]),t,.18,.07,music);
+      else shake(t,(G.xmas?.12:.07)*e[2]);}
+    if(++idx>=T.ev.length){idx=0;nextT+=T.len*spb}
+  }
+}
+setInterval(pump,120);
+function sting(notes,gap){if(!soundOn||!G||G.music===false)return;notes.forEach(function(n,i){tone('triangle',hz(n),AC.currentTime+.02+i*gap,.5,.16,out)})}
+function initAudio(){
+  var X=window.AudioContext||window.webkitAudioContext;if(!X)return;
+  try{AC=new X()}catch(e){return}
+  out=AC.createGain();out.gain.value=.7;var lim=AC.createDynamicsCompressor();out.connect(lim);lim.connect(AC.destination);
+  music=AC.createGain();music.gain.value=0;music.connect(out);
+  noise=AC.createBuffer(1,Math.floor(AC.sampleRate*.1),AC.sampleRate);var a=noise.getChannelData(0);for(var i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+}
+initAudio();
+/* Browsers want one button press before any sound; some TVs don't. */
+function offer(){if(soundOn)return;if(AC&&AC.state==='running'){turnOn();return}if(AC||voices().length){snd.hidden=false;snd.focus()}}
+function duck(on){ducked=on;level()}
+
+/* Voice: uses whatever speech the TV has. */
+var synth=window.speechSynthesis,duckT;
 function voices(){return synth&&window.SpeechSynthesisUtterance?synth.getVoices():[]}
-function offer(){if(!voiceOn&&voices().length){snd.hidden=false;snd.focus()}}
-if(synth){offer();synth.onvoiceschanged=offer}
-function say(t){if(!voiceOn||!t)return;synth.cancel();var u=new SpeechSynthesisUtterance(t.replace(/[^\u0000-\u024f\u2019\u2026]/g,' '));var v=voices().filter(function(x){return /^en/i.test(x.lang)})[0];if(v)u.voice=v;u.rate=1.02;synth.speak(u)}
-function turnOn(){if(voiceOn||!voices().length)return;voiceOn=true;snd.hidden=true;say((G&&G.xmas?'Merry Christmas, and welcome':'Welcome')+' to Punchline Panic!')}
-snd.onclick=turnOn;
+if(synth)synth.onvoiceschanged=offer;
+setTimeout(offer,300);
+function say(t){if(!soundOn||!t||!voices().length)return;synth.cancel();var u=new SpeechSynthesisUtterance(t.replace(/[^\u0000-\u024f\u2019\u2026]/g,' '));var v=voices().filter(function(x){return /^en/i.test(x.lang)})[0];if(v)u.voice=v;u.rate=1.02;
+  clearTimeout(duckT);duck(true);duckT=setTimeout(function(){duck(false)},2500+t.length*90);
+  u.onend=function(){clearTimeout(duckT);duck(false)};synth.speak(u)}
+function turnOn(){if(soundOn)return;soundOn=true;snd.hidden=true;setTimeout(focusGo,500);if(AC&&AC.state!=='running'&&AC.resume)AC.resume();level();say((G&&G.xmas?'Merry Christmas, and welcome':'Welcome')+' to Punchline Panic!')}
+snd.onclick=turnOn;document.addEventListener('click',turnOn);
 document.addEventListener('keydown',function(e){if(e.keyCode===13)turnOn()});
 function wake(){if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').catch(function(){})}
 wake();document.addEventListener('visibilitychange',wake);
@@ -136,8 +208,10 @@ function board(){
   return el('div','',r.map(function(p){var f=el('div','fill');f.style.background=p.c;f.style.width=Math.max(2,p.s/mx*100)+'%';return el('div','bar',el('div','nm',p.n),el('div','tr',f),el('div','pt',p.s))}));
 }
 function secs(){return Math.max(0,Math.ceil((endAt-Date.now())/1000))}
-setInterval(function(){var t=document.getElementById('t');if(t)t.textContent=secs()},250);
+setInterval(function(){var t=document.getElementById('t');if(!t)return;var n=secs();t.textContent=n;if(n!==lastTick){lastTick=n;if(n>0&&n<=5&&G&&/answer$/.test(G.phase))sting([n===1?88:81],0)}},250);
 
+function big(label,t){var b=el('button','start',label);b.id='go';b.onclick=function(){if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:t}))};return b}
+function focusGo(){var b=document.getElementById('go');if(b&&snd.hidden)b.focus()}
 function render(){
   var k=JSON.stringify([G.phase,G.round,G.players,G.m,G.fin,G.code,G.spicy,G.xmas]);if(k===last){return}last=k;theme(G.xmas);
   var lobby=G.phase==='lobby',sub=G.round===3?'Final round · 300 points a vote':G.round?'Round '+G.round+' of 2'+(G.round===2?' · double points':''):'';
@@ -148,7 +222,7 @@ function render(){
     body=el('div','lobby',
       el('div','scan',el('h2','',G.xmas?'🎄 Scan to join 🎄':'Scan to join'),qr(G.qr)),
       el('div','side',el('p','or','or go to ',el('b','',G.join),' and enter'),el('div','code',G.code),chips(false),
-        el('p','hint',!G.players.length?'No app, no sign-up. Just point your phone camera at the code.':boss?boss.n+(need>0?', you’re the host. '+need+' more to go. You can add AI players from your phone.':', press Start on your phone when everyone’s in.'):'Waiting for a player to come back…')));
+        el('p','hint',!G.players.length?'No app, no sign-up. Just point your phone camera at the code.':boss?need>0?need+' more to go. '+boss.n+' can add AI players from their phone.':'Everyone in? Press Start here or on any phone.':'Waiting for a player to come back…'),need>0?null:big('Start the game','start')));
   }else if(G.phase==='loading')body=el('div','mid',el('div','prompt',G.xmas?'The elves are writing your prompts…':'Writing fresh prompts…'));
   else if(G.phase==='answer')body=el('div','mid',el('div','prompt','Look at your phone and answer your two prompts!'),chips(true));
   else if(G.m){
@@ -161,11 +235,11 @@ function render(){
     body=el('div','mid',p,el('div','fin'+(G.fin.o.length<7?' few':''),G.fin.o.map(function(o,i){return el('div','cell',el('div','ans'+(fr&&best>0&&o.v===best?' win':''),el('span','let','ABCDEFGH'.charAt(i)),o.t,fr?el('div','votes',plural(o.v)+' · +'+o.v*300):null,fr?by(o.by):null))})),fr?null:el('p','hint','Vote for your favourite on your phone. No voting for yourself!'));
   }else{
     var r=G.players.filter(function(p){return !p.wait}).sort(function(a,b){return b.s-a.s}),w=r.filter(function(p){return p.s===r[0].s});
-    body=el('div','mid',G.phase==='end'?el('div','banner',(G.xmas?'🎅 ':'🏆 ')+w.map(function(p){return p.n}).join(' & ')+(w.length>1?' tie!':' wins!')):el('div','prompt','Scores'),board());
+    body=el('div','mid',G.phase==='end'?el('div','banner',(G.xmas?'🎅 ':'🏆 ')+w.map(function(p){return p.n}).join(' & ')+(w.length>1?' tie!':' wins!')):el('div','prompt','Scores'),board(),G.phase==='end'?big('Play again','again'):null);
   }
   app.textContent='';
   add(app,el('div','top',el('div','',logo,sub||G.xmas?el('p','sub',sub||'Christmas Edition'):null),el('div','right',t,lobby?null:el('div','mini',qr(G.qr),el('div','','Join in',el('b','',G.code))))));
-  add(app,el('div','body',body));
+  add(app,el('div','body',body));focusGo();
 }
 })();
 </script></body></html>
