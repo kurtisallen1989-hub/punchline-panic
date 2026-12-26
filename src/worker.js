@@ -310,7 +310,7 @@ export class GameRoom extends DurableObject {
   endGame() {
     this.go("end", 0);
     const r = this.ranked(), top = r.filter((p) => p.s === r[0].s);
-    this.say(top.length > 1 ? `It's a tie between ${top.map((p) => this.name(p.id)).join(" and ")}, with ${r[0].s} points!` : `${S.xmas ? "Merry Christmas! " : ""}And the winner of Punchline Panic is ... ${this.name(r[0].id)}, with ${r[0].s} points!`);
+    this.say(top.length > 1 ? `It's a tie between ${top.map((p) => this.name(p.id)).join(" and ")}, with ${r[0].s} points!` : `${this.S.xmas ? "Merry Christmas! " : ""}And the winner of Punchline Panic is ... ${this.name(r[0].id)}, with ${r[0].s} points!`);
   }
   reset() {
     const S = this.S;
