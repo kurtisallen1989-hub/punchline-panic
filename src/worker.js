@@ -2,7 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import qrcode from "./qrcode.mjs";
 import TV from "./tv.html";
 import PHONE from "./phone.html";
-import { PROMPTS, AI_FALLBACK, AI_NAMES, COLORS, XMAS_NAMES } from "./content.js";
+import { PROMPTS, OLD_PROMPTS, AI_FALLBACK, AI_NAMES, COLORS, XMAS_NAMES } from "./content.js";
 
 const TV_UA = /smart-?tv|tizen|web0s|webos|netcast|hbbtv|bravia|googletv|google tv|android tv|aft[a-z]|crkey|roku|viera|hisense|vidaa|playstation|xbox/i;
 const PHONE_UA = /iphone|ipod|ipad|android|mobile/i;
@@ -189,8 +189,11 @@ export class GameRoom extends DurableObject {
     await this.sync();
   }
   // Built-in prompts in random order, ones this room has already seen last.
-  bank() { const seen = this.S.seenPrompts || []; return [...shuffle(PROMPTS.filter((q) => !seen.includes(q))), ...shuffle(seen.filter((q) => PROMPTS.includes(q)))]; }
-  sawPrompts(list) { this.S.seenPrompts = (this.S.seenPrompts || []).filter((q) => !list.includes(q)).concat(list).slice(-80); }
+  bank() {
+    const seen = this.S.seenPrompts || [], all = [...PROMPTS, ...OLD_PROMPTS], fresh = (list) => shuffle(list.filter((q) => !seen.includes(q)));
+    return [...fresh(PROMPTS), ...fresh(OLD_PROMPTS), ...seen.filter((q) => all.includes(q))];
+  }
+  sawPrompts(list) { this.S.seenPrompts = (this.S.seenPrompts || []).filter((q) => !list.includes(q)).concat(list).slice(-250); }
   voters(not) { return this.S.players.filter((p) => !p.ai && !not.includes(p.id) && this.online(p.id)); }
   checkAnswers() {
     if ((this.S.phase === "answer" || this.S.phase === "final_answer") && this.active().every((p) => this.done(p))) this.soon();
