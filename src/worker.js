@@ -2,7 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import qrcode from "./qrcode.mjs";
 import TV from "./tv.html";
 import PHONE from "./phone.html";
-import { PROMPTS, OLD_PROMPTS, AI_FALLBACK, AI_NAMES, COLORS, XMAS_NAMES } from "./content.js";
+import { PROMPTS, OLD_PROMPTS, DIRTY_PROMPTS, AI_FALLBACK, AI_NAMES, COLORS, XMAS_NAMES } from "./content.js";
 
 const TV_UA = /smart-?tv|tizen|web0s|webos|netcast|hbbtv|bravia|googletv|google tv|android tv|aft[a-z]|crkey|roku|viera|hisense|vidaa|playstation|xbox/i;
 const PHONE_UA = /iphone|ipod|ipad|android|mobile/i;
@@ -99,7 +99,7 @@ export class GameRoom extends DurableObject {
     const boss = this.boss();
     const players = S.players.map((p) => ({ id: p.id, n: p.n, c: p.c, s: p.s, ai: !!p.ai, wait: !!p.wait, on: !!p.ai || this.online(p.id), done: this.done(p), boss: p.id === boss }));
     const shown = S.phase === "reveal" || S.phase === "final_reveal";
-    const base = { phase: S.phase, round: S.round, gid: S.gid, code: S.code, spicy: S.spicy, xmas: S.xmas, music: S.music !== false, left, players };
+    const base = { phase: S.phase, round: S.round, gid: S.gid, code: S.code, spicy: S.spicy, dirty: !!S.dirty, xmas: S.xmas, music: S.music !== false, left, players };
     if (S.m && (S.phase === "vote" || S.phase === "reveal")) base.m = { i: S.cur, q: S.prompts[S.cur], a: this.pairText(S.cur), ...(shown ? { by: S.pairs[S.cur], v: S.m.v, win: S.m.win, sweep: S.m.sweep, pts: S.m.pts } : {}) };
     if (S.fin && S.phase.startsWith("final")) base.fin = { q: S.fin.q, o: S.fin.o.map((o, i) => ({ t: o.t, ...(shown ? { by: o.by, v: S.fin.v[i] } : {}) })) };
     const tv = JSON.stringify({ ...base, say: S.say, sayId: S.sayId, join: S.host.replace(/^https?:\/\//, ""), qr: this.qr() });
@@ -180,7 +180,9 @@ export class GameRoom extends DurableObject {
       } else if (d.t === "kick" && S.phase === "lobby" && d.id !== me.id) {
         S.players = S.players.filter((p) => p.id !== d.id);
         for (const w of this.sockets(d.id)) { this.send(w, JSON.stringify({ err: "kicked" })); w.close(4003, "kicked"); }
-      } else if (d.t === "mode" && S.phase === "lobby") S.spicy = !S.spicy;
+      } else if (d.t === "mode" && S.phase === "lobby") { // Family -> Cheeky -> Dirty -> Family
+        if (S.dirty) S.spicy = S.dirty = false; else if (S.spicy) S.dirty = true; else S.spicy = true;
+      }
       else if (d.t === "theme" && S.phase === "lobby") S.xmas = !S.xmas;
       else if (d.t === "music") S.music = S.music === false;
       else if (d.t === "skip" && S.deadline && S.phase !== "loading") this.advance();
@@ -190,8 +192,9 @@ export class GameRoom extends DurableObject {
   }
   // Built-in prompts in random order, ones this room has already seen last.
   bank() {
-    const seen = this.S.seenPrompts || [], all = [...PROMPTS, ...OLD_PROMPTS], fresh = (list) => shuffle(list.filter((q) => !seen.includes(q)));
-    return [...fresh(PROMPTS), ...fresh(OLD_PROMPTS), ...seen.filter((q) => all.includes(q))];
+    const main = this.S.dirty ? DIRTY_PROMPTS : PROMPTS, old = this.S.dirty ? [] : OLD_PROMPTS;
+    const seen = this.S.seenPrompts || [], all = [...main, ...old], fresh = (list) => shuffle(list.filter((q) => !seen.includes(q)));
+    return [...fresh(main), ...fresh(old), ...seen.filter((q) => all.includes(q))];
   }
   sawPrompts(list) { this.S.seenPrompts = (this.S.seenPrompts || []).filter((q) => !list.includes(q)).concat(list).slice(-250); }
   voters(not) { return this.S.players.filter((p) => !p.ai && !not.includes(p.id) && this.online(p.id)); }
@@ -344,11 +347,12 @@ export class GameRoom extends DurableObject {
     return null;
   }
   async prompts(n) {
+    if (this.S.dirty) return this.bank().slice(0, n);
     const v = await this.ask(`Write ${n} fresh, original prompts for a party game where players type a short funny answer. Example of the style: "${pick(PROMPTS)}". Make every prompt a completely different, random topic: everyday life, animals, food, sports, travel, school, work, Canada, space, history, absurd situations. Children may be playing, so never hint that Santa is not real. Keep it ${this.S.spicy ? "cheeky and a little edgy (PG-13, no slurs, nothing hateful or sexual)" : "family-friendly (fine for kids and grandparents)"}. Each under 90 characters, no numbering. Return only a JSON array of ${n} strings.`);
     return (v || []).map((x) => clean(x, 100)).filter(Boolean).concat(this.bank()).slice(0, n);
   }
   async botAnswers(list) {
-    const v = await this.ask(`You are a quick-witted player in a party game. For each prompt below write one short, punchy, funny answer (2 to 8 words). Be surprising, not mean. ${this.S.spicy ? "Cheeky is fine, keep it PG-13." : "Keep it family-friendly."} ${this.S.xmas ? "Children may be playing: never hint that Santa is not real. " : ""}Every answer must be different. Return only a JSON array of ${list.length} strings in the same order.\n\n` + list.map((q, i) => i + 1 + ". " + q).join("\n"));
+    const v = await this.ask(`You are a quick-witted player in a party game. For each prompt below write one short, punchy, funny answer (2 to 8 words). Be surprising, not mean. ${this.S.dirty ? "Adults only: dirty innuendo is welcome, but nothing graphic." : this.S.spicy ? "Cheeky is fine, keep it PG-13." : "Keep it family-friendly."} ${this.S.xmas ? "Children may be playing: never hint that Santa is not real. " : ""}Every answer must be different. Return only a JSON array of ${list.length} strings in the same order.\n\n` + list.map((q, i) => i + 1 + ". " + q).join("\n"));
     const spare = shuffle(AI_FALLBACK);
     return list.map((_, i) => clean(v && v[i], 60) || spare[i % spare.length]);
   }

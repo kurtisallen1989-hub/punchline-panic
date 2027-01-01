@@ -90,7 +90,7 @@ function answer(q,extra,meta){
 function render(){
   if(!G){app.replaceChildren(logo(),el('div',{c:'card big'},'Joining…'));return}
   const y=G.you,me=G.players.find(p=>p.id===y.id)||{n:name,c:'#fff',s:0};
-  const k=JSON.stringify([G.phase,G.gid,G.round,y,me.s,me.n,G.m,G.fin,G.phase==='lobby'?[G.players,G.spicy]:0,G.xmas,G.music]);
+  const k=JSON.stringify([G.phase,G.gid,G.round,y,me.s,me.n,G.m,G.fin,G.phase==='lobby'?[G.players,G.spicy,G.dirty]:0,G.xmas,G.music]);
   if(k===last)return;last=k;theme(G.xmas);
   const half=app.querySelector('input[data-q]');
   let b;const watch=(h,p)=>el('div',{c:'card'},el('p',{c:'big'},h),p?el('p',null,p):null);
@@ -99,7 +99,7 @@ function render(){
       b=[el('div',{c:'card'},el('p',{c:'big'},y.boss?'You’re the host 👑':'You’re in! 🎉'),y.boss?null:el('p',null,'Tap Start when everyone’s name is on the TV.'),
         G.players.map(p=>el('div',{c:'who'+(p.on?'':' off')},dot(p.c),el('span',{c:'grow'},p.n+(p.id===y.id?' (you)':'')),y.boss&&p.id!==y.id?el('button',{c:'x','aria-label':'Remove '+p.n,onclick:()=>send({t:'kick',id:p.id})},'✕'):null)))];
       b.unshift(el('button',{c:'go huge',disabled:need>0,onclick:()=>send({t:'start'})},need>0?'Need '+need+' more to start':'Start the game'));
-      if(y.boss)b.push(el('div',{c:'two'},el('button',{disabled:G.players.length>=8,onclick:()=>send({t:'ai'})},'+ AI player'),el('button',{onclick:()=>send({t:'mode'})},G.spicy?'Mode: Cheeky':'Mode: Family')),
+      if(y.boss)b.push(el('div',{c:'two'},el('button',{disabled:G.players.length>=8,onclick:()=>send({t:'ai'})},'+ AI player'),el('button',{onclick:()=>send({t:'mode'})},G.dirty?'Mode: Dirty':G.spicy?'Mode: Cheeky':'Mode: Family')),
         el('button',{onclick:()=>send({t:'theme'})},G.xmas?'Theme: Christmas 🎄':'Theme: Classic'),el('button',{onclick:()=>send({t:'music'})},G.music?'Music: On 🎵':'Music: Off 🔇'));
       break}
     case'loading':b=watch('Get ready…',G.xmas?'The elves are writing your prompts.':'Fresh prompts are on the way.');break;
